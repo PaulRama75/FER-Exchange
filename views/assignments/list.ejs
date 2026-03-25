@@ -1,0 +1,75 @@
+<div class="page-header">
+  <h1>Assignments <span class="text-muted">(<%= total %>)</span></h1>
+  <a href="/assignments/create" class="btn btn-primary">+ New Assignment</a>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/assignments" class="filter-form">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+      <option value="overdue" <%= filters.status === 'overdue' ? 'selected' : '' %>>Overdue</option>
+      <option value="returned" <%= filters.status === 'returned' ? 'selected' : '' %>>Returned</option>
+    </select>
+
+    <input type="text" name="search" placeholder="Search item, tag..." value="<%= filters.search || '' %>">
+    <button type="submit" class="btn btn-sm">Search</button>
+    <% if (filters.status || filters.search) { %>
+      <a href="/assignments" class="btn btn-sm btn-outline">Clear</a>
+    <% } %>
+  </form>
+</div>
+
+<% if (assignments.length === 0) { %>
+  <div class="empty-state">
+    <p>No assignments found. <a href="/assignments/create">Create one</a>.</p>
+  </div>
+<% } else { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Asset Tag</th>
+        <th>Category</th>
+        <th>Assigned To</th>
+        <th>Type</th>
+        <th>Assign Date</th>
+        <th>Return Date</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% assignments.forEach(a => { %>
+      <tr>
+        <td><a href="/inventory/<%= a.item_id %>"><%= a.item_name %></a></td>
+        <td><%= a.asset_tag || '-' %></td>
+        <td><%= a.category_name %></td>
+        <td><strong><%= a.assignee_name || 'Unknown' %></strong></td>
+        <td><%= a.assigned_to_type %></td>
+        <td><%= a.assign_date %></td>
+        <td><%= a.return_date || '-' %></td>
+        <td><span class="status-badge status-<%= a.status %>"><%= a.status %></span></td>
+        <td>
+          <a href="/assignments/<%= a.id %>" class="btn btn-sm">View</a>
+          <% if (a.status !== 'returned') { %>
+            <form method="POST" action="/assignments/<%= a.id %>/return" style="display:inline"
+                  onsubmit="return confirm('Mark as returned?')">
+              <button type="submit" class="btn btn-sm btn-outline">Return</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <% if (totalPages > 1) { %>
+    <div class="pagination">
+      <% for (let p = 1; p <= totalPages; p++) { %>
+        <a href="/assignments?page=<%= p %>&status=<%= filters.status || '' %>&search=<%= filters.search || '' %>"
+           class="btn btn-sm <%= p === currentPage ? 'btn-primary' : 'btn-outline' %>"><%= p %></a>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>

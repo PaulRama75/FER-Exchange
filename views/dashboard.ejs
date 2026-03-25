@@ -1,0 +1,148 @@
+<div class="page-header">
+  <h1>Dashboard</h1>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-number"><%= totalItems %></div>
+    <div class="stat-label">Total Items</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number"><%= availableItems %></div>
+    <div class="stat-label">Available</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-number"><%= assignedItems %></div>
+    <div class="stat-label">Assigned</div>
+  </div>
+  <div class="stat-card <%= overdueAssignments > 0 ? 'red' : '' %>">
+    <div class="stat-number"><%= overdueAssignments %></div>
+    <div class="stat-label">Overdue</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Category Breakdown -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Items by Category</h2>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Total</th>
+          <th>Available</th>
+          <th>Assigned</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% categoryStats.forEach(c => { %>
+        <tr>
+          <td><a href="/inventory?category=<%= c.id %>"><%= c.name %></a></td>
+          <td><span class="type-badge type-<%= c.type %>"><%= c.type %></span></td>
+          <td><strong><%= c.item_count %></strong></td>
+          <td><%= c.available_count || 0 %></td>
+          <td><%= c.assigned_count || 0 %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Location Summary -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Items by Location</h2>
+    </div>
+    <% if (locationStats.length === 0) { %>
+      <p class="text-muted">No items added yet</p>
+    <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Location</th>
+          <th>Total</th>
+          <th>Available</th>
+          <th>Assigned</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% locationStats.forEach(l => { %>
+        <tr>
+          <td><a href="/inventory?location=<%= l.loc %>"><%= l.loc %></a></td>
+          <td><strong><%= l.item_count %></strong></td>
+          <td><%= l.available_count || 0 %></td>
+          <td><%= l.assigned_count || 0 %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top: 1.5rem;">
+  <!-- Recent Assignments -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Assignments</h2>
+      <a href="/assignments" class="btn btn-sm">View All</a>
+    </div>
+    <% if (recentAssignments.length === 0) { %>
+      <p class="text-muted">No assignments yet</p>
+    <% } else { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentAssignments.forEach(a => { %>
+          <tr>
+            <td><a href="/inventory/<%= a.item_id %>"><%= a.item_name %></a></td>
+            <td><%= a.assignee_name || 'Unknown' %></td>
+            <td><span class="status-badge status-<%= a.status %>"><%= a.status %></span></td>
+            <td><%= a.assign_date %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+  <!-- Maintenance Needed -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Needs Attention</h2>
+      <a href="/inventory?status=maintenance" class="btn btn-sm">View All</a>
+    </div>
+    <% if (maintenanceItems.length === 0) { %>
+      <p class="text-muted">All items in good condition</p>
+    <% } else { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Location</th>
+            <th>Condition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% maintenanceItems.forEach(item => { %>
+          <tr>
+            <td><a href="/inventory/<%= item.id %>"><%= item.name %></a></td>
+            <td><%= item.location || '-' %></td>
+            <td><span class="condition-badge condition-<%= item.condition %>"><%= item.condition %></span></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>

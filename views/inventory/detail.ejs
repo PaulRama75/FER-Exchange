@@ -1,0 +1,154 @@
+<div class="page-header">
+  <h1><%= item.name %></h1>
+  <div>
+    <a href="/inventory" class="btn btn-sm btn-outline">Back</a>
+    <% if (user.role === 'admin') { %>
+      <a href="/inventory/<%= item.id %>/edit" class="btn btn-sm btn-primary">Edit</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="item-status-bar">
+  <span class="status-badge status-<%= item.status %>" style="font-size: 0.9rem; padding: 0.35rem 1rem;"><%= item.status.toUpperCase() %></span>
+  <span class="condition-badge condition-<%= item.condition %>" style="font-size: 0.9rem; padding: 0.35rem 1rem;"><%= item.condition.toUpperCase() %></span>
+  <span class="type-badge type-<%= item.category_type %>" style="font-size: 0.9rem; padding: 0.35rem 1rem;"><%= item.category_name %></span>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Item Details</h2>
+    <div class="detail-grid">
+      <div class="detail-row">
+        <span class="detail-label">Category</span>
+        <span><%= item.category_name %></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Asset Tag</span>
+        <span><%= item.asset_tag || 'N/A' %></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Serial Number</span>
+        <span><%= item.serial_number || 'N/A' %></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Location</span>
+        <span><strong><%= item.location || 'Not specified' %></strong></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Condition</span>
+        <span class="condition-badge condition-<%= item.condition %>"><%= item.condition %></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="status-badge status-<%= item.status %>"><%= item.status %></span>
+      </div>
+      <% if (item.description) { %>
+      <div class="detail-row">
+        <span class="detail-label">Description</span>
+        <span><%= item.description %></span>
+      </div>
+      <% } %>
+      <% if (item.notes) { %>
+      <div class="detail-row">
+        <span class="detail-label">Notes</span>
+        <span><%= item.notes %></span>
+      </div>
+      <% } %>
+      <div class="detail-row">
+        <span class="detail-label">Added</span>
+        <span><%= item.created_at %></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Last Updated</span>
+        <span><%= item.updated_at %></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <% if (currentAssignment) { %>
+      <h2>Currently Assigned</h2>
+      <div class="detail-grid">
+        <div class="detail-row">
+          <span class="detail-label">Assigned To</span>
+          <span><strong><%= currentAssignment.assignee_name || 'Unknown' %></strong> (<%= currentAssignment.assigned_to_type %>)</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Assign Date</span>
+          <span><%= currentAssignment.assign_date %></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Return Date</span>
+          <span><%= currentAssignment.return_date || 'Not set' %></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status</span>
+          <span class="status-badge status-<%= currentAssignment.status %>"><%= currentAssignment.status %></span>
+        </div>
+        <% if (currentAssignment.notes) { %>
+        <div class="detail-row">
+          <span class="detail-label">Notes</span>
+          <span><%= currentAssignment.notes %></span>
+        </div>
+        <% } %>
+        <div class="detail-row">
+          <span class="detail-label">Assigned By</span>
+          <span><%= currentAssignment.assigned_by_name %></span>
+        </div>
+      </div>
+      <div style="margin-top: 1rem;">
+        <form method="POST" action="/assignments/<%= currentAssignment.id %>/return"
+              onsubmit="return confirm('Mark this item as returned?')">
+          <button type="submit" class="btn btn-primary">Mark as Returned</button>
+        </form>
+      </div>
+    <% } else if (item.status === 'available') { %>
+      <h2>Available</h2>
+      <p class="text-muted">This item is not currently assigned.</p>
+      <a href="/assignments/create" class="btn btn-primary">Assign This Item</a>
+    <% } else { %>
+      <h2>Status: <%= item.status %></h2>
+      <p class="text-muted">This item is currently marked as <%= item.status %>.</p>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+  <h2>Assignment History (<%= assignments.length %>)</h2>
+  <% if (assignments.length === 0) { %>
+    <p class="text-muted">No assignment history for this item</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Assigned To</th>
+          <th>Type</th>
+          <th>Assign Date</th>
+          <th>Return Date</th>
+          <th>Status</th>
+          <th>Assigned By</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% assignments.forEach(a => { %>
+        <tr>
+          <td><a href="/assignments/<%= a.id %>"><%= a.assignee_name || 'Unknown' %></a></td>
+          <td><%= a.assigned_to_type %></td>
+          <td><%= a.assign_date %></td>
+          <td><%= a.return_date || '-' %></td>
+          <td><span class="status-badge status-<%= a.status %>"><%= a.status %></span></td>
+          <td><%= a.assigned_by_name %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (user.role === 'admin') { %>
+<div style="margin-top: 2rem;">
+  <form method="POST" action="/inventory/<%= item.id %>/delete" onsubmit="return confirm('Delete this item permanently? This cannot be undone.')">
+    <button type="submit" class="btn btn-danger">Delete Item</button>
+  </form>
+</div>
+<% } %>

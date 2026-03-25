@@ -1,0 +1,80 @@
+<div class="page-header">
+  <h1>Inventory <span class="text-muted">(<%= total %> items)</span></h1>
+  <% if (user.role === 'admin') { %>
+    <a href="/inventory-add" class="btn btn-primary">+ Add Item</a>
+  <% } %>
+</div>
+
+<div class="filter-bar">
+  <form method="GET" action="/inventory" class="filter-form">
+    <select name="category" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c.id %>" <%= filters.category == c.id ? 'selected' : '' %>><%= c.name %></option>
+      <% }) %>
+    </select>
+
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      <option value="available" <%= filters.status === 'available' ? 'selected' : '' %>>Available</option>
+      <option value="assigned" <%= filters.status === 'assigned' ? 'selected' : '' %>>Assigned</option>
+      <option value="maintenance" <%= filters.status === 'maintenance' ? 'selected' : '' %>>Maintenance</option>
+      <option value="retired" <%= filters.status === 'retired' ? 'selected' : '' %>>Retired</option>
+    </select>
+
+    <select name="location" onchange="this.form.submit()">
+      <option value="">All Locations</option>
+      <% locations.forEach(l => { %>
+        <option value="<%= l.location %>" <%= filters.location === l.location ? 'selected' : '' %>><%= l.location %></option>
+      <% }) %>
+    </select>
+
+    <input type="text" name="search" placeholder="Search name, tag, serial..." value="<%= filters.search || '' %>">
+    <button type="submit" class="btn btn-sm">Search</button>
+    <% if (filters.category || filters.status || filters.search || filters.location) { %>
+      <a href="/inventory" class="btn btn-sm btn-outline">Clear</a>
+    <% } %>
+  </form>
+</div>
+
+<% if (items.length === 0) { %>
+  <div class="empty-state">
+    <p>No items found. <% if (user.role === 'admin') { %><a href="/inventory-add">Add one</a> or <a href="/imports">import from file</a>.<% } %></p>
+  </div>
+<% } else { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Asset Tag</th>
+        <th>Location</th>
+        <th>Condition</th>
+        <th>Status</th>
+        <th>Assigned To</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% items.forEach(item => { %>
+      <tr class="clickable-row" onclick="window.location='/inventory/<%= item.id %>'" style="cursor:pointer;">
+        <td><strong><%= item.name %></strong></td>
+        <td><span class="type-badge type-<%= item.category_type %>"><%= item.category_name %></span></td>
+        <td><%= item.asset_tag || '-' %></td>
+        <td><%= item.location || '-' %></td>
+        <td><span class="condition-badge condition-<%= item.condition %>"><%= item.condition %></span></td>
+        <td><span class="status-badge status-<%= item.status %>"><%= item.status %></span></td>
+        <td><%= item.current_assignee || '-' %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <% if (totalPages > 1) { %>
+    <div class="pagination">
+      <% for (let p = 1; p <= totalPages; p++) { %>
+        <a href="/inventory?page=<%= p %>&category=<%= filters.category || '' %>&status=<%= filters.status || '' %>&location=<%= filters.location || '' %>&search=<%= filters.search || '' %>"
+           class="btn btn-sm <%= p === currentPage ? 'btn-primary' : 'btn-outline' %>"><%= p %></a>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>

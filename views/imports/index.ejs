@@ -1,0 +1,303 @@
+<div class="page-header">
+  <h1>Import Data</h1>
+</div>
+
+<div class="tab-container">
+  <div class="tab-buttons">
+    <button class="tab-btn active" data-tab="items">Items</button>
+    <button class="tab-btn" data-tab="divisions">Divisions</button>
+    <button class="tab-btn" data-tab="personnel">Personnel</button>
+    <button class="tab-btn" data-tab="manage">Manage Lists</button>
+  </div>
+
+  <!-- ==================== ITEMS TAB ==================== -->
+  <div class="tab-content active" id="tab-items">
+    <div class="grid-2">
+      <!-- Manual Input -->
+      <div class="card">
+        <h2>Add Item Manually</h2>
+        <form method="POST" action="/imports/items/manual">
+          <div class="form-group">
+            <label for="item_name">Item Name *</label>
+            <input type="text" id="item_name" name="name" required placeholder="e.g. Dell Laptop 15&quot;">
+          </div>
+          <div class="form-group">
+            <label for="item_category">Category *</label>
+            <select id="item_category" name="category_id" required>
+              <option value="">Select category...</option>
+              <% categories.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="item_asset_tag">Asset Tag</label>
+              <input type="text" id="item_asset_tag" name="asset_tag" placeholder="e.g. IT-0001">
+            </div>
+            <div class="form-group">
+              <label for="item_serial">Serial Number</label>
+              <input type="text" id="item_serial" name="serial_number" placeholder="e.g. SN-ABC123">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="item_location">Location</label>
+              <input type="text" id="item_location" name="location" placeholder="e.g. Office 201">
+            </div>
+            <div class="form-group">
+              <label for="item_condition">Condition</label>
+              <select id="item_condition" name="condition">
+                <option value="new">New</option>
+                <option value="good" selected>Good</option>
+                <option value="fair">Fair</option>
+                <option value="poor">Poor</option>
+                <option value="damaged">Damaged</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="item_desc">Description</label>
+            <input type="text" id="item_desc" name="description" placeholder="Brief description...">
+          </div>
+          <div class="form-group">
+            <label for="item_notes">Notes</label>
+            <input type="text" id="item_notes" name="notes" placeholder="Optional notes...">
+          </div>
+          <button type="submit" class="btn btn-primary">Add Item</button>
+        </form>
+      </div>
+
+      <!-- File Import -->
+      <div class="card">
+        <h2>Import Items from File</h2>
+        <p class="text-muted">Upload an Excel (.xlsx) or CSV file with columns:<br><strong>Name, Category, Description, Asset Tag, Serial Number, Location, Condition, Notes</strong></p>
+        <a href="/imports/template/items" class="btn btn-sm btn-outline" style="margin-bottom: 1rem;">Download Template</a>
+        <form method="POST" action="/imports/items" enctype="multipart/form-data">
+          <div class="form-group">
+            <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Import from File</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DIVISIONS TAB ==================== -->
+  <div class="tab-content" id="tab-divisions">
+    <div class="grid-2">
+      <!-- Manual Input -->
+      <div class="card">
+        <h2>Add Division Manually</h2>
+        <form method="POST" action="/imports/divisions/manual">
+          <div class="form-group">
+            <label for="div_name">Division Name *</label>
+            <input type="text" id="div_name" name="name" required placeholder="e.g. Maintenance">
+          </div>
+          <div class="form-group">
+            <label for="div_dept">Department</label>
+            <input type="text" id="div_dept" name="department" placeholder="e.g. Operations">
+          </div>
+          <button type="submit" class="btn btn-primary">Add Division</button>
+        </form>
+      </div>
+
+      <!-- File Import -->
+      <div class="card">
+        <h2>Import Divisions from File</h2>
+        <p class="text-muted">Upload an Excel or CSV file with columns:<br><strong>Name, Department</strong></p>
+        <a href="/imports/template/divisions" class="btn btn-sm btn-outline" style="margin-bottom: 1rem;">Download Template</a>
+        <form method="POST" action="/imports/divisions" enctype="multipart/form-data">
+          <div class="form-group">
+            <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Import from File</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Current divisions list -->
+    <% if (divisions.length > 0) { %>
+    <div class="card" style="margin-top: 1.5rem;">
+      <h2>Current Divisions (<%= divisions.length %>)</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Name</th><th>Department</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% divisions.forEach(d => { %>
+          <tr>
+            <td><%= d.name %></td>
+            <td><%= d.department || '-' %></td>
+            <td>
+              <form method="POST" action="/imports/divisions/<%= d.id %>/delete" style="display:inline"
+                    onsubmit="return confirm('Delete this division?')">
+                <button type="submit" class="btn btn-sm btn-danger">Del</button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- ==================== PERSONNEL TAB ==================== -->
+  <div class="tab-content" id="tab-personnel">
+    <div class="grid-2">
+      <!-- Manual Input -->
+      <div class="card">
+        <h2>Add Person Manually</h2>
+        <form method="POST" action="/imports/personnel/manual">
+          <div class="form-group">
+            <label for="person_name">Full Name *</label>
+            <input type="text" id="person_name" name="name" required placeholder="e.g. John Smith">
+          </div>
+          <div class="form-group">
+            <label for="person_division">Division</label>
+            <select id="person_division" name="division_id">
+              <option value="">No division</option>
+              <% divisions.forEach(d => { %>
+                <option value="<%= d.id %>"><%= d.name %><%= d.department ? ' (' + d.department + ')' : '' %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="person_empid">Employee ID</label>
+            <input type="text" id="person_empid" name="employee_id" placeholder="e.g. EMP-001">
+          </div>
+          <button type="submit" class="btn btn-primary">Add Person</button>
+        </form>
+      </div>
+
+      <!-- File Import -->
+      <div class="card">
+        <h2>Import Personnel from File</h2>
+        <p class="text-muted">Upload an Excel or CSV file with columns:<br><strong>Name, Division, Employee ID</strong></p>
+        <a href="/imports/template/personnel" class="btn btn-sm btn-outline" style="margin-bottom: 1rem;">Download Template</a>
+        <form method="POST" action="/imports/personnel" enctype="multipart/form-data">
+          <div class="form-group">
+            <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Import from File</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Current personnel list -->
+    <% if (personnel.length > 0) { %>
+    <div class="card" style="margin-top: 1.5rem;">
+      <h2>Current Personnel (<%= personnel.length %>)</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Name</th><th>Division</th><th>Emp ID</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% personnel.forEach(p => { %>
+          <tr>
+            <td><%= p.name %></td>
+            <td><%= p.division_name || '-' %></td>
+            <td><%= p.employee_id || '-' %></td>
+            <td>
+              <form method="POST" action="/imports/personnel/<%= p.id %>/delete" style="display:inline"
+                    onsubmit="return confirm('Remove this person?')">
+                <button type="submit" class="btn btn-sm btn-danger">Del</button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- ==================== MANAGE TAB ==================== -->
+  <div class="tab-content" id="tab-manage">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Divisions (<%= divisions.length %>)</h2>
+        <% if (divisions.length === 0) { %>
+          <p class="text-muted">No divisions added yet. Use the Divisions tab to add manually or import from file.</p>
+        <% } else { %>
+          <table class="data-table">
+            <thead>
+              <tr><th>Name</th><th>Department</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% divisions.forEach(d => { %>
+              <tr>
+                <td><%= d.name %></td>
+                <td><%= d.department || '-' %></td>
+                <td>
+                  <form method="POST" action="/imports/divisions/<%= d.id %>/delete" style="display:inline"
+                        onsubmit="return confirm('Delete this division?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Del</button>
+                  </form>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h2>Personnel (<%= personnel.length %>)</h2>
+        <% if (personnel.length === 0) { %>
+          <p class="text-muted">No personnel added yet. Use the Personnel tab to add manually or import from file.</p>
+        <% } else { %>
+          <table class="data-table">
+            <thead>
+              <tr><th>Name</th><th>Division</th><th>Emp ID</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% personnel.forEach(p => { %>
+              <tr>
+                <td><%= p.name %></td>
+                <td><%= p.division_name || '-' %></td>
+                <td><%= p.employee_id || '-' %></td>
+                <td>
+                  <form method="POST" action="/imports/personnel/<%= p.id %>/delete" style="display:inline"
+                        onsubmit="return confirm('Remove this person?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Del</button>
+                  </form>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (logs.length > 0) { %>
+<div class="card" style="margin-top: 2rem;">
+  <h2>Import History</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>File</th>
+        <th>Records</th>
+        <th>Imported By</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% logs.forEach(log => { %>
+      <tr>
+        <td><span class="type-badge"><%= log.type %></span></td>
+        <td><%= log.filename %></td>
+        <td><%= log.records_count %></td>
+        <td><%= log.imported_by_name %></td>
+        <td><%= log.imported_at %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

@@ -1,0 +1,67 @@
+<div class="page-header">
+  <h1>New Assignment</h1>
+  <a href="/assignments" class="btn btn-sm btn-outline">Back</a>
+</div>
+
+<div class="card form-card">
+  <form method="POST" action="/assignments/create" id="assignmentForm">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="category_select">Category *</label>
+        <select id="category_select" required>
+          <option value="">Select category...</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c.id %>"><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="item_id">Item *</label>
+        <select id="item_id" name="item_id" required disabled>
+          <option value="">Select category first...</option>
+        </select>
+        <small id="item_info" class="text-muted"></small>
+      </div>
+
+      <div class="form-group">
+        <label>Assign To *</label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="assigned_to_type" value="division" checked> Division
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="assigned_to_type" value="personal"> Personal
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="assigned_to_id">Assignee *</label>
+        <select id="assigned_to_id" name="assigned_to_id" required>
+          <option value="">Loading...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="assign_date">Assign Date *</label>
+        <input type="date" id="assign_date" name="assign_date" required>
+      </div>
+
+      <div class="form-group">
+        <label for="return_date">Return Date</label>
+        <input type="date" id="return_date" name="return_date">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="Optional notes..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create Assignment</button>
+      <a href="/assignments" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>

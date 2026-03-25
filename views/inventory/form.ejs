@@ -1,0 +1,78 @@
+<div class="page-header">
+  <h1><%= item ? 'Edit Item' : 'Add Item' %></h1>
+  <a href="/inventory" class="btn btn-sm btn-outline">Back</a>
+</div>
+
+<div class="card form-card">
+  <form method="POST" action="<%= item ? `/inventory/${item.id}/edit` : '/inventory-add' %>">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="name">Item Name *</label>
+        <input type="text" id="name" name="name" value="<%= item ? item.name : '' %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category_id">Category *</label>
+        <select id="category_id" name="category_id" required>
+          <option value="">Select category...</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c.id %>" <%= item && item.category_id == c.id ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="asset_tag">Asset Tag</label>
+        <input type="text" id="asset_tag" name="asset_tag" value="<%= item ? item.asset_tag : '' %>" placeholder="e.g. IT-0001">
+      </div>
+
+      <div class="form-group">
+        <label for="serial_number">Serial Number</label>
+        <input type="text" id="serial_number" name="serial_number" value="<%= item ? item.serial_number : '' %>" placeholder="e.g. SN-ABC123">
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location *</label>
+        <input type="text" id="location" name="location" value="<%= item ? item.location : '' %>" placeholder="e.g. Office 201, Warehouse A" required>
+      </div>
+
+      <div class="form-group">
+        <label for="condition">Condition</label>
+        <select id="condition" name="condition">
+          <option value="new" <%= item && item.condition === 'new' ? 'selected' : '' %>>New</option>
+          <option value="good" <%= (!item || item.condition === 'good') ? 'selected' : '' %>>Good</option>
+          <option value="fair" <%= item && item.condition === 'fair' ? 'selected' : '' %>>Fair</option>
+          <option value="poor" <%= item && item.condition === 'poor' ? 'selected' : '' %>>Poor</option>
+          <option value="damaged" <%= item && item.condition === 'damaged' ? 'selected' : '' %>>Damaged</option>
+        </select>
+      </div>
+
+      <% if (item) { %>
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="available" <%= item.status === 'available' ? 'selected' : '' %>>Available</option>
+          <option value="assigned" <%= item.status === 'assigned' ? 'selected' : '' %>>Assigned</option>
+          <option value="maintenance" <%= item.status === 'maintenance' ? 'selected' : '' %>>Maintenance</option>
+          <option value="retired" <%= item.status === 'retired' ? 'selected' : '' %>>Retired</option>
+        </select>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="2"><%= item ? item.description : '' %></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="2"><%= item ? item.notes : '' %></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><%= item ? 'Update Item' : 'Add Item' %></button>
+      <a href="/inventory" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>

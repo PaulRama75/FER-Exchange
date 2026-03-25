@@ -1,0 +1,66 @@
+<div class="page-header">
+  <h1>Assignment #<%= assignment.id %></h1>
+  <a href="/assignments" class="btn btn-sm btn-outline">Back</a>
+</div>
+
+<div class="card">
+  <div class="detail-grid">
+    <div class="detail-row">
+      <span class="detail-label">Item</span>
+      <span><a href="/inventory/<%= assignment.item_id %>"><%= assignment.item_name %></a></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Category</span>
+      <span><%= assignment.category_name %></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">SKU</span>
+      <span><%= assignment.item_sku || 'N/A' %></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Assigned To</span>
+      <span><strong><%= assignment.assignee_name || 'Unknown' %></strong> (<%= assignment.assigned_to_type %>)</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Quantity</span>
+      <span><%= assignment.quantity %></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Assign Date</span>
+      <span><%= assignment.assign_date %></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Return Date</span>
+      <span><%= assignment.return_date || 'Not set' %></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Status</span>
+      <span class="status-badge status-<%= assignment.status %>"><%= assignment.status %></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Assigned By</span>
+      <span><%= assignment.assigned_by_name %></span>
+    </div>
+    <% if (assignment.notes) { %>
+    <div class="detail-row">
+      <span class="detail-label">Notes</span>
+      <span><%= assignment.notes %></span>
+    </div>
+    <% } %>
+    <% if (assignment.returned_at) { %>
+    <div class="detail-row">
+      <span class="detail-label">Returned At</span>
+      <span><%= assignment.returned_at %></span>
+    </div>
+    <% } %>
+  </div>
+
+  <% if (assignment.status !== 'returned') { %>
+  <div style="margin-top: 1.5rem;">
+    <form method="POST" action="/assignments/<%= assignment.id %>/return"
+          onsubmit="return confirm('Mark this assignment as returned?')">
+      <button type="submit" class="btn btn-primary">Mark as Returned</button>
+    </form>
+  </div>
+  <% } %>
+</div>
